@@ -1,0 +1,33 @@
+actor_model_path: checkpoints/sft
+reward_model_path: checkpoints/reward_model
+# frozen ref for the KL term; same SFT checkpoint as actor init
+reference_model_path: checkpoints/sft
+ppo_prompt_dataset: data/ppo_prompts
+output_dir: checkpoints/ppo
+
+total_steps: 1500
+rollout_batch_size: 128
+mini_batch_size: 32
+ppo_epochs: 4
+
+clip_eps: 0.2
+gae_lambda: 0.95
+gamma: 1.0
+
+# adaptive KL: coef is updated each step to keep observed KL near target_kl
+init_kl_coef: 0.01
+target_kl: 0.02
+
+actor_lr: 1.0e-5
+critic_lr: 5.0e-5
+
+max_new_tokens: 512
+temperature: 0.7
+top_p: 0.9
+
+vllm:
+  tensor_parallel_size: 1
+  gpu_memory_utilization: 0.55
+  max_model_len: 4096
+
+fsdp_config_path: configs/fsdp_config.yaml

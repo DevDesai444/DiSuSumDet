@@ -1,0 +1,38 @@
+model_name: Qwen/Qwen2.5-3B-Instruct
+dataset_path: data/sft_dataset
+output_dir: checkpoints/sft
+seed: 42
+
+max_seq_length: 2048
+# packing concatenates short samples up to max_seq_length for throughput
+packing: true
+
+learning_rate: 2.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 100
+num_train_epochs: 3
+
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+# trades compute for memory; keep on for 3B + 2k seq on a single 40-80GB card
+gradient_checkpointing: true
+bf16: true
+
+save_steps: 500
+eval_steps: 500
+logging_steps: 20
+
+report_to:
+  - wandb
+  - tensorboard
+
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+  bias: none

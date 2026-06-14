@@ -1,0 +1,8 @@
+tensor_parallel_size: 1
+# leave headroom for the trainer's actor/critic; vLLM grabs the rest
+gpu_memory_utilization: 0.55
+max_model_len: 4096
+enable_prefix_caching: true
+dtype: bfloat16
+# swap to host RAM when KV cache spills; helps with long rollouts
+swap_space: 4
