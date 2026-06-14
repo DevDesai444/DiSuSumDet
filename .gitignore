@@ -1,0 +1,44 @@
+# python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# envs
+.venv/
+venv/
+env/
+.env
+.python-version
+
+# os
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/
+.idea/
+*.swp
+
+# data / artifacts
+data/
+checkpoints/
+outputs/
+wandb/
+runs/
+tb_logs/
+results/training_curves/*.png
+results/*.json
+*.bin
+*.safetensors
+*.pt
+*.ckpt
+
+# HF / cache
+.cache/
+~/.cache/huggingface/
