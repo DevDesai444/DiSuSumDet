@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# train the scalar reward model on preference pairs from Qwen2.5-1.5B-Instruct.
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="${REPO_ROOT}:${PYTHONPATH:-}"
+
+DISTRIBUTED="${DISTRIBUTED:-zero2}"
+MODEL_NAME="${MODEL_NAME:-Qwen/Qwen2.5-1.5B-Instruct}"
+PREF_DIR="${PREF_DIR:-${REPO_ROOT}/data/preference_pairs}"
+OUTPUT_DIR="${OUTPUT_DIR:-${REPO_ROOT}/checkpoints/reward_model}"
+CONFIG_FILE="${CONFIG_FILE:-${REPO_ROOT}/configs/reward_model_config.yaml}"
+NUM_PROCESSES="${NUM_PROCESSES:-4}"
+
+case "${DISTRIBUTED}" in
+  fsdp)
+    LAUNCH_ARGS=(--config_file "${REPO_ROOT}/configs/fsdp_config.yaml")
+    ;;
+  zero2)
+    LAUNCH_ARGS=(--deepspeed_config_file "${REPO_ROOT}/configs/deepspeed_zero2.json" \
+                 --use_deepspeed --num_processes "${NUM_PROCESSES}")
+    ;;
+  *)
+    echo "unknown DISTRIBUTED=${DISTRIBUTED}" >&2
+    exit 1
+    ;;
+esac
+
+mkdir -p "${OUTPUT_DIR}"
+
+accelerate launch "${LAUNCH_ARGS[@]}" \
+  -m training.reward_model_trainer \
+    --model_name_or_path "${MODEL_NAME}" \
+    --preference_dataset "${PREF_DIR}" \
+    --output_dir "${OUTPUT_DIR}" \
+    --config "${CONFIG_FILE}" \
+    "$@"
